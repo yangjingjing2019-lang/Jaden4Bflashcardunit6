@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI English Tutor - Unit 6 Goals</title>
+
+    <style>
+        :root {
+            --primary-color: #00b894; /* 象徵成長與健康的綠色 */
+            --bg-color: #f0fff4;
+            --card-front: #ffffff;
+            --card-back: #e6fffa;
+            --font-stack: "Segoe UI", "Roboto", "Helvetica Neue", sans-serif;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header-title {
+            position: absolute; top: 15px; right: 20px;
+            font-size: 14px; color: var(--primary-color); font-weight: bold;
+        }
+
+        #game-screen {
+            height: 100%; display: flex; flex-direction: column;
+            align-items: center; justify-content: space-around;
+            padding: 20px 0; box-sizing: border-box;
+        }
+
+        .progress {
+            font-size: 18px; color: var(--primary-color); font-weight: bold;
+            background: #fff; padding: 8px 25px; border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,184,148,0.1);
+        }
+
+        .card-container {
+            width: 320px; height: 460px; perspective: 1000px; cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.6s; transform-style: preserve-3d;
+            text-align: center;
+        }
+
+        .card-inner.is-flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 40px; border: 12px solid white;
+            box-shadow: 0 15px 40px rgba(0, 184, 148, 0.12);
+            padding: 25px; box-sizing: border-box;
+        }
+
+        .card-front { background: var(--card-front); }
+        .card-back { background: var(--card-back); transform: rotateY(180deg); }
+
+        .goal-tag {
+            font-size: 12px; padding: 4px 12px; border-radius: 10px;
+            margin-bottom: 20px; font-weight: bold;
+            background: #55efc4; color: #006266;
+        }
+
+        .word-en { font-size: 28px; font-weight: 800; margin-bottom: 10px; color: #2d3436; }
+        .word-zh { font-size: 24px; font-weight: bold; color: var(--primary-color); margin-bottom: 15px; }
+
+        .example-box {
+            background: white; padding: 18px; border-radius: 20px;
+            border: 2px dashed #55efc4; width: 90%;
+        }
+        #display-example { font-size: 17px; line-height: 1.5; color: #636e72; }
+
+        .btn-speak {
+            margin-top: 15px; background: var(--primary-color); border: none;
+            padding: 10px 20px; border-radius: 15px; color: white;
+            font-weight: bold; cursor: pointer;
+        }
+
+        .controls { display: flex; gap: 10px; width: 95%; max-width: 450px; }
+        .btn-nav {
+            flex: 1; padding: 15px 5px; font-size: 15px; border-radius: 30px;
+            background: #2d3436; border: none; color: white;
+            font-weight: bold; cursor: pointer;
+        }
+        .btn-speak-word { background: var(--primary-color); }
+    </style>
+</head>
+
+<body>
+
+<div class="header-title">Unit 6: Actions & Goals</div>
+
+<div id="game-screen">
+    <div class="progress" id="progress-text">Action 1 / 10</div>
+
+    <div class="card-container" onclick="flipCard()">
+        <div class="card-inner" id="main-card">
+            <div class="card-face card-front">
+                <div class="goal-tag">I want to be better!</div>
+                <div class="word-en" id="display-word-en"></div>
+                <div style="color:#b2bec3; font-size: 14px;">Tap to See My Plan 👆</div>
+            </div>
+            <div class="card-face card-back">
+                <div class="word-zh" id="display-word-zh"></div>
+                <div class="example-box">
+                    <div id="display-example"></div>
+                    <button class="btn-speak" onclick="speak(event,'sentence')">🎧 Listen to Example</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-nav" onclick="prevCard(event)">⬅️ Prev</button>
+        <button class="btn-nav btn-speak-word" onclick="speak(event,'word')">🔊 Pronounce</button>
+        <button class="btn-nav" onclick="nextCard(event)">Next ➡️</button>
+    </div>
+</div>
+
+<script>
+const wordData = [
+    { word: "do more exercise", zh: "多做運動", example: "I will do more exercise like running to stay fit." },
+    { word: "do more revision", zh: "多做溫習", example: "I should do more revision before the English exam." },
+    { word: "have a healthy diet", zh: "保持健康飲食", example: "We should have a healthy diet and eat more vegetables." },
+    { word: "practise my football skills", zh: "練習足球技巧", example: "I want to practise my football skills every Saturday." },
+    { word: "set my alarm clock", zh: "設定鬧鐘", example: "I set my alarm clock for seven o'clock so I won't be late." },
+    { word: "set my study timetable", zh: "制定學習時間表", example: "I need to set my study timetable to manage my time well." },
+    { word: "be punctual", zh: "準時", example: "It is important to be punctual for school every day." },
+    { word: "improve my school results", zh: "提升學業成績", example: "If I study hard, I can improve my school results." },
+    { word: "join the school team", zh: "加入校隊", example: "I hope I can join the school team and play in competitions." },
+    { word: "stay healthy", zh: "保持健康", example: "Drinking more water and sleeping early help us stay healthy." }
+];
+
+let currentIndex = 0;
+const synth = window.speechSynthesis;
+
+function speak(e, type) {
+    if (e) e.stopPropagation();
+    const text = type === "word" 
+        ? wordData[currentIndex].word 
+        : wordData[currentIndex].example;
+
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = 0.85; 
+    synth.speak(u);
+}
+
+function updateCard() {
+    const item = wordData[currentIndex];
+    const card = document.getElementById("main-card");
+    
+    card.classList.remove("is-flipped");
+    
+    document.getElementById("display-word-en").innerText = item.word;
+    document.getElementById("display-word-zh").innerText = item.zh;
+    document.getElementById("display-example").innerText = item.example;
+    document.getElementById("progress-text").innerText = 
+        `Action ${currentIndex + 1} / ${wordData.length}`;
+}
+
+function flipCard() {
+    const card = document.getElementById("main-card");
+    if (!card.classList.contains("is-flipped")) {
+        card.classList.add("is-flipped");
+        speak(null, "word");
+    } else {
+        card.classList.remove("is-flipped");
+    }
+}
+
+function nextCard(e) {
+    e.stopPropagation();
+    if (currentIndex < wordData.length - 1) {
+        currentIndex++;
+        updateCard();
+    }
+}
+
+function prevCard(e) {
+    e.stopPropagation();
+    if (currentIndex > 0) {
+        currentIndex--;
+        updateCard();
+    }
+}
+
+updateCard();
+</script>
+
+</body>
+</html>
